@@ -7,7 +7,7 @@
 set -eu
 rm -rf stage
 mkdir -p stage/lib
-cp faangband stage/
+if [ -f faangband.exe ]; then cp faangband.exe stage/; else cp faangband stage/; fi
 for d in gamedata customize help screens ghost; do
   cp -R "lib/$d" stage/lib/
 done

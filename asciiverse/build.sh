@@ -15,6 +15,26 @@ set -eu
 export TERM="${TERM:-xterm}"
 # the upstream build this branch carries (its weekly pre-release tag)
 UPSTREAM_VERSION=2.0.1-1103-gc4ee2ce24
+if [ -n "${MSYSTEM:-}" ]; then
+  # Windows (MSYS2): upstream's console edition (WIN32_CONSOLE_MODE, the
+  # curses frontend against PDCurses, asciiverse/win-pdcurses.sh), which
+  # upstream's makefiles do not build: the object lists of src/Makefile.src
+  # plus main.c and main-gcu.c, linked statically.
+  sh asciiverse/win-pdcurses.sh
+  pdc=$(cygpath -m "$PWD/build/pdcurses")
+  printf '%s\n' 'include Makefile.src' \
+    'OBJS = $(ANGFILES) $(ZFILES) main.o main-gcu.o' \
+    'faangband.exe: $(OBJS)' \
+    '	$(CC) $(LDFLAGS) -o $@ $(OBJS) $(LIBS)' \
+    '%.o: %.c' \
+    '	$(CC) $(CFLAGS) -c -o $@ $<' > build/Makefile.win
+  make -C src -f ../build/Makefile.win -j"$(nproc)" faangband.exe CC="${CC:-cc}" \
+    CFLAGS="-O2 -std=gnu11 -I. -DWIN32_CONSOLE_MODE -DUSE_GCU -DUSE_PRIVATE_PATHS -DBUILD_ID=$UPSTREAM_VERSION -DPDC_WIDE -DPDC_FORCE_UTF8 -I$pdc" \
+    LDFLAGS=-static LIBS="$pdc/pdcurses.a" >/dev/null
+  cp src/faangband.exe faangband.exe
+  strip faangband.exe
+  exit 0
+fi
 if [ -f /etc/alpine-release ]; then
   apk add --no-cache build-base autoconf automake ncurses-dev ncurses-static >/dev/null
   ldflags="-static"

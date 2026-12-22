@@ -36,6 +36,11 @@ GPL-2.0-only, as our Angband is. `asciiverse/GPL-2` is the licence text
   options, keymaps, character dumps and the `save`, `scores`, `panic`,
   `archive` and `bone` folders. Upstream's `-d<dir>=<path>` options
   still override any of these.
+- Windows (`src/main.c`, `src/init.c`, since v2.0.1-1103-av.4): the console
+  edition finds its `lib` beside the `.exe` the same way, through
+  `GetModuleFileNameA()`, and keeps the player's folder in
+  `%APPDATA%\faangband` (with no `APPDATA`, upstream's `lib\user`). Both
+  only under `WIN32_CONSOLE_MODE`.
 
 ## Packaging (new files)
 
@@ -49,6 +54,17 @@ GPL-2.0-only, as our Angband is. `asciiverse/GPL-2` is the licence text
   the build and a `version` file gives upstream's build name, so the
   game shows `2.0.1-1103-gc4ee2ce24`, not a `git describe` of our
   commits.
+- Windows x64 and ARM64 (`asciiverse/build.sh` under MSYS2, since
+  v2.0.1-1103-av.4): upstream's console edition, `main-gcu.c` with
+  `WIN32_CONSOLE_MODE`, drawing in the Windows console through PDCurses
+  3.9 (`asciiverse/win-pdcurses.sh`, pinned, wide characters and UTF-8),
+  linked statically. Upstream's makefiles do not build it; the script
+  compiles the object lists of `src/Makefile.src` plus `main.c` and
+  `main-gcu.c` itself, with `USE_PRIVATE_PATHS` as `--with-private-dirs`
+  gives on Unix. UCRT64 gcc for x64, CLANGARM64 clang for ARM64. The
+  archive is a zip with `faangband.exe` beside `lib`. macOS builds both
+  architectures on the Intel runner (arm64 runners were often not
+  available).
 - `asciiverse/stage.sh`: puts the program,
   `lib/{gamedata,customize,help,screens,ghost}` without the build files,
   `docs/copying.rst`, `GPL-2`, our README and this file in `stage/`, the
@@ -70,9 +86,5 @@ GPL-2.0-only, as our Angband is. `asciiverse/GPL-2` is the licence text
 
 ## Not built
 
-- Windows: upstream's Windows edition is its own GUI frontend
-  (`main-win.c`). A Windows console build would take upstream's CMake
-  route against MSYS2's ncurses plus a Windows branch of our path change,
-  and has not been tried.
 - X11, SDL, SDL2, sound, tiles, the Nintendo and DOS ports, the stats
   and test frontends.
