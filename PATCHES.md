@@ -64,7 +64,7 @@ GPL-2.0-only, as our Angband is. `asciiverse/GPL-2` is the licence text
   gives on Unix. UCRT64 gcc for x64, CLANGARM64 clang for ARM64. The
   archive is a zip with `faangband.exe` beside `lib`. macOS builds both
   architectures on the Intel runner (arm64 runners were often not
-  available).
+  available), arm64 as a cross build (`configure --host`).
 - `asciiverse/stage.sh`: puts the program,
   `lib/{gamedata,customize,help,screens,ghost}` without the build files,
   `docs/copying.rst`, `GPL-2`, our README and this file in `stage/`, the

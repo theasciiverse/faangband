@@ -53,12 +53,18 @@ else
   ncurses_config=""
 fi
 cc="cc${CC_ARCH:+ -arch $CC_ARCH}"
+# building arm64 on an Intel Mac (or the reverse) is a cross build, so
+# configure must not try to run what it compiles
+host=""
+if [ "$(uname -s)" = Darwin ] && [ -n "${CC_ARCH:-}" ] && [ "$CC_ARCH" != "$(uname -m)" ]; then
+  case $CC_ARCH in arm64) host=--host=aarch64-apple-darwin ;; *) host=--host=$CC_ARCH-apple-darwin ;; esac
+fi
 ./autogen.sh >/dev/null
 # --with-private-dirs: no setgid, nothing shared between users;
 # --sysconfdir=/usr/share puts gamedata and customize in
 # /usr/share/faangband beside help, screens and ghost, so the whole
 # read-only lib is one folder
-./configure --prefix=/usr --bindir=/usr/bin --sysconfdir=/usr/share \
+./configure $host --prefix=/usr --bindir=/usr/bin --sysconfdir=/usr/share \
   --with-private-dirs --enable-release \
   --enable-curses --disable-x11 --disable-sdl --disable-sdl2 \
   --disable-sdl-mixer --disable-sdl2-mixer \
